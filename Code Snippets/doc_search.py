@@ -80,12 +80,12 @@ def search(query, documents, top_k=3):
 
 #testing method
 def test(user_query, documents, top_k=3):
-    print(f"\nUser Query: {user_query}\n")
+    logger.info(f"\nUser Query: {user_query}\n")
 
     results = search(user_query, documents, top_k)
 
     for r in results:
-        print(f" {r['score']:.2f} - {r['source']} - {r['size']} characters)")
+        logger.info(f" {r['score']:.2f} - {r['source']} - {r['size']} characters)")
     
     
 
@@ -93,7 +93,7 @@ def test(user_query, documents, top_k=3):
 documents = load_documents()
 documents = add_embeddings(documents)
 
-print(f"We have embedded {len(documents)} documents")
+logger.info(f"We have embedded {len(documents)} documents")
 
 user_query = "How many days I will get for maternity leave ?"
 test(user_query, documents, 3)

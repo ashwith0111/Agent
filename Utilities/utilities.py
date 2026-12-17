@@ -6,4 +6,4 @@ END_SEQUENCE = "\033[0m"  # ANSI escape code to reset text color
 
 def log(text):
     if os.getenv("DEBUG") == "True":
-        print(f"  {START_SEQUENCE}{text}{END_SEQUENCE}")
+        logger.info(f"  {START_SEQUENCE}{text}{END_SEQUENCE}")

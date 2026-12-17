@@ -63,7 +63,7 @@ results = zorvex_collection.query(
     n_results=1
 )
 
-print(results["documents"][0])
+logger.info(results["documents"][0])
 
 
 

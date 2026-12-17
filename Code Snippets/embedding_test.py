@@ -15,5 +15,5 @@ response = client.embeddings.create(
 )
 
 for i, emb in enumerate(response.data):
-    print(f"Embedding {i} length: {len(emb.embedding)}")
-    print(emb.embedding[:5])
+    logger.info(f"Embedding {i} length: {len(emb.embedding)}")
+    logger.info(emb.embedding[:5])

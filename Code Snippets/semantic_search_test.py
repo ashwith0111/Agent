@@ -37,5 +37,5 @@ embedding3 = get_embedding(text3)
 similarity12 = cosine_similarity(embedding1, embedding2)
 similarity13 = cosine_similarity(embedding1, embedding3)
 
-print("Similarity between text1 and text2:", f"{similarity12:.2f}")
-print("Similarity between text1 and text3:", f"{similarity13:.2f}")
+logger.info("Similarity between text1 and text2:", f"{similarity12:.2f}")
+logger.info("Similarity between text1 and text3:", f"{similarity13:.2f}")

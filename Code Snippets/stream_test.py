@@ -27,9 +27,9 @@ for chunk in stream:
 
     piece = chunk.choices[0].delta.content
     if piece:
-        print(piece, end="", flush=True) #streaming
+        logger.info(piece, end="", flush=True) #streaming
         full_response += piece
 
 
-print("\nFull response:")
-print(full_response) #I will send this to LLM for history
+logger.info("\nFull response:")
+logger.info(full_response) #I will send this to LLM for history

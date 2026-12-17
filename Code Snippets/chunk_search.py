@@ -109,13 +109,13 @@ def create_chunks():
 
 #testing method
 def test(user_query, chunks, top_k=3):
-    print(f"\nUser Query: {user_query}\n")
+    logger.info(f"\nUser Query: {user_query}\n")
 
     results = search(user_query, chunks, top_k)
 
     for r in results:
-        print(f" {r['score']:.2f} - {r['source']} - {r['size']} characters.")
-        print(f"   {r['text']}\n")
+        logger.info(f" {r['score']:.2f} - {r['source']} - {r['size']} characters.")
+        logger.info(f"   {r['text']}\n")
 
 
 def save_vector_store(chunks):
@@ -132,15 +132,15 @@ chunks = []
 
 if os.path.exists(VECTOR_STORE_FILE):
     chunks = load_vector_store()
-    print(f"Loaded {len(chunks)} chunks from the vector store file {VECTOR_STORE_FILE}")
+    logger.info(f"Loaded {len(chunks)} chunks from the vector store file {VECTOR_STORE_FILE}")
 else:
     chunks = create_chunks()
     chunks = add_embeddings(chunks)
     save_vector_store(chunks)
-    print(f"Created and embedded {len(chunks)} chunks and saved to the vector store file {VECTOR_STORE_FILE}")
+    logger.info(f"Created and embedded {len(chunks)} chunks and saved to the vector store file {VECTOR_STORE_FILE}")
 
 
-print(f"We have embedded {len(chunks)} chunks from our Knowledge Base")
+logger.info(f"We have embedded {len(chunks)} chunks from our Knowledge Base")
 
 user_query = "What are the benefits of Maternity Leave ?"
 test(user_query, chunks, 3)

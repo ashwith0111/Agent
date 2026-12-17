@@ -4,6 +4,9 @@ import os
 import numpy
 from openai import OpenAI
 from dotenv import load_dotenv
+import logging
+
+logger=logging.getLogger(__name__)
 
 load_dotenv() #by default looks for .env file
 
@@ -100,12 +103,12 @@ def load_vector_store():
 def load_chunks():
     if os.path.exists(VECTOR_STORE_FILE):
         chunks = load_vector_store()
-        print(f"Loaded {len(chunks)} chunks from the {VECTOR_STORE_FILE}")
+        logger.info(f"Loaded {len(chunks)} chunks from the {VECTOR_STORE_FILE}")
     else:
         chunks = create_chunks()
         chunks = add_embeddings(chunks)
         save_vector_store(chunks)
-        print(f"Created and embedded {len(chunks)} chunks and saved to {VECTOR_STORE_FILE}")
+        logger.info(f"Created and embedded {len(chunks)} chunks and saved to {VECTOR_STORE_FILE}")
 
     return chunks
 
