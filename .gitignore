@@ -9,6 +9,7 @@ venv/
 knowledge_base/vector_store.json
 chromadbStorage/
 .json
+chats/
 
 # Python cache and tooling
 __pycache__/

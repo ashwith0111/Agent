@@ -202,7 +202,22 @@ while True:
             continue
         picked_chat=chats[int(choice)-1]
         tmp=picked_chat["path"]
+        print(f"🤖 Assistant: Removed {picked_chat["title"]} chat.")
         os.remove(tmp)
+        chats=list_chats()
+        if chats:
+            last_chat=chats[0]
+            answer=input(f"want to resume your last page????(y/n)")
+            answer=answer.lower()
+            if answer=="y":
+                data=load_chat(last_chat["path"])
+                if data is not None:
+                    messages.extend(data["messages"])
+                    chat_file_path=last_chat["path"]
+                    print(f"Resumed: {last_chat['title']} {len(data["messages"])} messages")
+            else:
+                chat_file_path=None
+        messages=[SYSTEM_MESSAGE]
         continue
     messages.append(
         {
@@ -210,6 +225,7 @@ while True:
             "content": user_input
         }
     )
+    chat_file_path=save_chat(chat_file_path,messages=messages[1:])
 
     # Chained Tool Calling
     for step in range(MAX_STEPS):
