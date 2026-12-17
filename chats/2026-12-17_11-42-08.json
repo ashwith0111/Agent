@@ -1,0 +1,14 @@
+{
+  "title": "how to say hello in french",
+  "updated": "2026-12-17_11-42-08",
+  "messages": [
+    {
+      "role": "user",
+      "content": "how to say hello in french"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello in French is \"Bonjour\". This is a standard greeting phrase used in French-speaking countries. (No tools needed for language translation)"
+    }
+  ]
+}

@@ -145,7 +145,7 @@ while True:
         print("\n Stopped By You")
         break
     
-    if user_input.lower() in ["exit", "quit", "bye", "goodbye"]:
+    if user_input.lower() in ["exit", "quit", "bye", "goodbye", "stop"]:
         break
 
     command=user_input.strip().lower()
@@ -251,4 +251,4 @@ while True:
             "role": "assistant",
             "content": full_response
     })
-chat_file_path=save_chat(chat_file_path,messages=messages[1:])
+    chat_file_path=save_chat(chat_file_path,messages=messages[1:])
