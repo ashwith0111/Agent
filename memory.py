@@ -17,7 +17,7 @@ def list_chats():
         path=os.path.join(CHAT_FOLDER,chat_name)
         data=load_chat(path)
         if data is None:
-            logger.info(f"skipped unreadable file: {chat_name}")
+            print(f"skipped unreadable file: {chat_name}")
             continue
         chats.append(
             {

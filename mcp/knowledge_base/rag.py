@@ -103,12 +103,12 @@ def load_vector_store():
 def load_chunks():
     if os.path.exists(VECTOR_STORE_FILE):
         chunks = load_vector_store()
-        logger.info(f"Loaded {len(chunks)} chunks from the {VECTOR_STORE_FILE}")
+        print(f"Loaded {len(chunks)} chunks from the {VECTOR_STORE_FILE}")
     else:
         chunks = create_chunks()
         chunks = add_embeddings(chunks)
         save_vector_store(chunks)
-        logger.info(f"Created and embedded {len(chunks)} chunks and saved to {VECTOR_STORE_FILE}")
+        print(f"Created and embedded {len(chunks)} chunks and saved to {VECTOR_STORE_FILE}")
 
     return chunks
 

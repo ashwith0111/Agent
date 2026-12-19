@@ -1,6 +1,6 @@
 from datetime import datetime
 from Utilities.utilities import log
-from rag import search
+from mcp.knowledge_base.rag import search
 import requests
 import json
 

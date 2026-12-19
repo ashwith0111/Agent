@@ -5,7 +5,9 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 from types import SimpleNamespace
+import logging
 
+logger=logging.getLogger(__name__)
 # Local modules
 from tools import TOOLS, run_tool
 from Utilities.utilities import log
@@ -62,9 +64,9 @@ def stream_chat(history):
             #1. Content Streaming : Do we have message (content) from the LLM
             if delta.content:
                 if not label_printed:
-                    logger.info("🤖 Assistant: ", end="", flush=True)
+                    print("🤖 Assistant: ", end="", flush=True)
                     label_printed = True
-                logger.info(delta.content, end="", flush=True)
+                print(delta.content, end="", flush=True)
                 full_response += delta.content
 
             #2. Tool Calls
@@ -81,11 +83,11 @@ def stream_chat(history):
                     obj.function.arguments += tc.function.arguments
 
     except KeyboardInterrupt:
-        logger.info("\n {Stopped By You}")
+        print("\n {Stopped By You}")
         calls = {}
     
     if label_printed:
-        logger.info()  # Move to the next line after the assistant's response
+        print()  # Move to the next line after the assistant's response
 
     calls_list = []
     for key in sorted(calls):
@@ -122,7 +124,7 @@ def show_chats(chats):
         title=chat['title']
         count=chat["count"]
         updated=chat["updated"]
-        logger.info(f"{no}. {title} - {count} messages (Last updated): {updated}")
+        print(f"{no}. {title} - {count} messages (Last updated): {updated}")
         no+=1
 chats=list_chats()
 
@@ -135,14 +137,14 @@ if chats:
         if data is not None:
             messages.extend(data["messages"])
             chat_file_path=last_chat["path"]
-            logger.info(f"Resumed: {last_chat['title']} {len(data["messages"])} messages")
+            print(f"Resumed: {last_chat['title']} {len(data["messages"])} messages")
 
 # Chat loop starts from here
 while True:
     try:
         user_input = input("\n👦🏻 ASH: ")
     except KeyboardInterrupt:
-        logger.info("\n Stopped By You")
+        print("\n Stopped By You")
         break
     
     if user_input.lower() in ["exit", "quit", "bye", "goodbye", "stop"]:
@@ -153,7 +155,7 @@ while True:
         chat_file_path=save_chat(chat_file_path,messages=messages[1:])
         messages=[SYSTEM_MESSAGE]
         chat_file_path=None
-        logger.info("New chat loaded. The old one is saved ")
+        print("New chat loaded. The old one is saved ")
         continue
     if command=="/chats":
         chats=list_chats()
@@ -161,12 +163,12 @@ while True:
             show_chats(chats)
             continue
         else:
-            logger.info("No older chats.")
+            print("No older chats.")
             continue
     if command=="/resume":
         chats=list_chats()
         if not chats:
-            logger.info("No chats to resume.")
+            print("No chats to resume.")
             continue
         show_chats(chats)
         choice=input("Enter the chat number you want to resume(Enter to cancel)")
@@ -174,23 +176,23 @@ while True:
         if not choice:
             continue
         if not choice.isdigit() or not (1<=int(choice)<=len(chats)):
-            logger.info("Invalid chat number\n")
+            print("Invalid chat number\n")
             continue
         picked_chat=chats[int(choice)-1]
         chat_file_path=save_chat(chat_file_path,messages=messages[1:])
         data=load_chat(picked_chat["path"])
         if data is None:
-             logger.info("The chat could not be loaded.")
+             print("The chat could not be loaded.")
              continue
         messages=[SYSTEM_MESSAGE]+data["messages"]
         chat_file_path=picked_chat["path"]
-        logger.info(f"Resumed: {picked_chat['title']}\n")  
-        logger.info("Old chat is saved")
+        print(f"Resumed: {picked_chat['title']}\n")  
+        print("Old chat is saved")
         continue
     if command=="/delete":
         chats=list_chats()
         if not chats:
-            logger.info("No chats to delete.")
+            print("No chats to delete.")
             continue
         show_chats(chats)
         choice=input("Enter the chat number you want to delete(Enter to cancel)")
@@ -198,11 +200,11 @@ while True:
         if not choice:
             continue
         if not choice.isdigit() or not (1<=int(choice)<=len(chats)):
-            logger.info("Invalid chat number\n")
+            print("Invalid chat number\n")
             continue
         picked_chat=chats[int(choice)-1]
         tmp=picked_chat["path"]
-        logger.info(f"🤖 Assistant: Removed {picked_chat["title"]} chat.")
+        print(f"🤖 Assistant: Removed {picked_chat["title"]} chat.")
         os.remove(tmp)
         chats=list_chats()
         if chats:
@@ -214,7 +216,7 @@ while True:
                 if data is not None:
                     messages.extend(data["messages"])
                     chat_file_path=last_chat["path"]
-                    logger.info(f"Resumed: {last_chat['title']} {len(data["messages"])} messages")
+                    print(f"Resumed: {last_chat['title']} {len(data["messages"])} messages")
             else:
                 chat_file_path=None
         messages=[SYSTEM_MESSAGE]
@@ -259,7 +261,7 @@ while True:
             "role": "assistant",
             "content": fallback
         })
-        logger.info("🤖 Assistant: " + fallback)
+        print("🤖 Assistant: " + fallback)
         chat_file_path=save_chat(chat_file_path,messages=messages[1:])
         continue
 
