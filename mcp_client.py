@@ -8,6 +8,10 @@ SERVER_FILES=[
     "mcp/utility_server.py",
     "mcp/weather_server.py",
     "mcp/knowledge_base/rag_server.py",
+    "mcp/file_server.py",
+    "mcp/browser_server.py",
+    "mcp/pdf_server.py",
+    "mcp/media_server.py",
 ]
 
 TOOL_SERVER_MAP={}
