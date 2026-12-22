@@ -9,9 +9,11 @@ import logging
 
 logger=logging.getLogger(__name__)
 # Local modules
-from tools import TOOLS, run_tool
+from mcp_client import get_mcp_tools, run_mcp_tool
 from Utilities.utilities import log
 from memory import list_chats,load_chat,save_chat
+
+TOOLS = get_mcp_tools()
 
 
 load_dotenv() #by default looks for .env file
@@ -206,20 +208,11 @@ while True:
         tmp=picked_chat["path"]
         print(f"🤖 Assistant: Removed {picked_chat["title"]} chat.")
         os.remove(tmp)
-        chats=list_chats()
-        if chats:
-            last_chat=chats[0]
-            answer=input(f"want to resume your last page????(y/n)")
-            answer=answer.lower()
-            if answer=="y":
-                data=load_chat(last_chat["path"])
-                if data is not None:
-                    messages.extend(data["messages"])
-                    chat_file_path=last_chat["path"]
-                    print(f"Resumed: {last_chat['title']} {len(data["messages"])} messages")
-            else:
-                chat_file_path=None
-        messages=[SYSTEM_MESSAGE]
+        if tmp==chat_file_path:
+            print("Chat deleted and new chat loaded.")
+            messages=[SYSTEM_MESSAGE]
+            chat_file_path=None
+            continue
         continue
     messages.append(
         {
@@ -247,12 +240,13 @@ while True:
         })
 
         for tool_call in tool_calls:
-            result = run_tool(tool_call)
+            result = run_mcp_tool(tool_call)
             messages.append({
                 "role": "tool",
                 "tool_call_id" : tool_call.id,
                 "content" : str(result),
             })
+        chat_file_path=save_chat(chat_file_path,messages=messages[1:])
 
     else:
         # Ran out of steps: The model never gave the final answer
