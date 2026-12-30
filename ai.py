@@ -1,5 +1,6 @@
 # standard library imports
 import os
+import sqlite3
 
 # Third-party imports
 from openai import OpenAI
@@ -38,6 +39,7 @@ SYSTEM_MESSAGE={
             "Use the browser tools when the user asks to open a website, search the web/YouTube/GitHub, read a webpage, or get links from a page. "
             "Use the PDF tools to read, inspect, or generate PDF files. "
             "Use the media tools to inspect, read/describe images, or generate images from prompts. "
+            "Use the long-term memory tools (remember_fact, recall_facts, delete_fact): when the user says 'remember this' or shares personal info/preferences, save it with remember_fact; when asked about personal info or previously remembered facts, check recall_facts first; when asked to forget/delete a saved fact, call delete_fact. "
             "If current tools are insufficient for the user's task, explain what is missing, suggest a new tool, and call propose_tool to draft it for user approval (do not say it is active until the user runs /approve <tool_name>). "
             "For ANY question about Zorvex policies, benefits, leave, medical cover, HR, hiring, tech processes, incident reports or travel expenses, "
             "you MUST first call search_knowledge_base. "
@@ -250,6 +252,74 @@ while True:
             print(f"Rejected and removed pending tool: {tool_name}")
         else:
             print(f"No pending tool found: {tool_name}")
+        continue
+    if command=="/delete_fact" or command.startswith("/delete_fact "):
+        db_path="long_term_memory.db"
+        if not os.path.exists(db_path):
+            print("No saved facts found.")
+            continue
+        arg=user_input.strip()[len("/delete_fact"):].strip()
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS memories (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    fact TEXT NOT NULL UNIQUE,
+                    category TEXT DEFAULT 'general',
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            rows=conn.execute("SELECT id, fact, category FROM memories ORDER BY id ASC").fetchall()
+            if not rows:
+                print("No saved facts to delete.")
+                continue
+            if not arg:
+                no=1
+                for row_id,fact,category in rows:
+                    print(f"{no}. [ID {row_id}] {fact} [{category}]")
+                    no+=1
+                choice=input("Enter the fact number you want to delete(Enter to cancel)").strip()
+                if not choice:
+                    continue
+                if not choice.isdigit() or not (1<=int(choice)<=len(rows)):
+                    print("Invalid fact number\n")
+                    continue
+                picked=rows[int(choice)-1]
+                conn.execute("DELETE FROM memories WHERE id=?",(picked[0],))
+                conn.commit()
+                print(f"🤖 Assistant: Deleted fact: {picked[1]}")
+                continue
+            if arg.isdigit():
+                row=conn.execute("SELECT id, fact FROM memories WHERE id=?",(int(arg),)).fetchone()
+                if not row:
+                    print(f"No saved fact found with ID {arg}.")
+                    continue
+                conn.execute("DELETE FROM memories WHERE id=?",(row[0],))
+                conn.commit()
+                print(f"🤖 Assistant: Deleted fact: {row[1]}")
+                continue
+            exact=conn.execute("SELECT id, fact FROM memories WHERE LOWER(fact)=LOWER(?)",(arg,)).fetchone()
+            if exact:
+                conn.execute("DELETE FROM memories WHERE id=?",(exact[0],))
+                conn.commit()
+                print(f"🤖 Assistant: Deleted fact: {exact[1]}")
+                continue
+            matches=conn.execute(
+                "SELECT id, fact FROM memories WHERE LOWER(fact) LIKE LOWER(?)",
+                (f"%{arg}%",),
+            ).fetchall()
+            if not matches:
+                print(f"No saved fact found matching '{arg}'.")
+                continue
+            if len(matches)>1:
+                print(f"Multiple facts match '{arg}'. Please use /delete_fact <ID>:")
+                for row_id,fact in matches:
+                    print(f"  ID {row_id}: {fact}")
+                continue
+            conn.execute("DELETE FROM memories WHERE id=?",(matches[0][0],))
+            conn.commit()
+            print(f"🤖 Assistant: Deleted fact: {matches[0][1]}")
         continue
     messages.append(
         {

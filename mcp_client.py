@@ -18,6 +18,7 @@ SERVER_FILES = [
     "mcp/pdf_server.py",
     "mcp/media_server.py",
     "mcp/tool_builder_server.py",
+    "mcp/long_term_memory_server.py",
 ]
 
 CUSTOM_ACTIVE_DIR = Path("mcp/custom_tools/active")
