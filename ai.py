@@ -9,14 +9,13 @@ import logging
 
 logger=logging.getLogger(__name__)
 # Local modules
-from mcp_client import get_mcp_tools, run_mcp_tool
+from mcp_client import TOOLS, start, run_tool, stop
 from Utilities.utilities import log
 from memory import list_chats,load_chat,save_chat
 
-TOOLS = get_mcp_tools()
-
 
 load_dotenv() #by default looks for .env file
+start()
 
 client = OpenAI(
     base_url=os.getenv("BASE_URL"),
@@ -34,16 +33,19 @@ SYSTEM_MESSAGE={
             "Answer general questions (programming, science, advice) from your own knowledge. "
             "Use get_current_time, get_city_weather and get_user_city only for the current time, the weather, or the user's city. "
             "Use the file tools when the user asks to list, read, create, write, rename, move, inspect, or delete files and folders. "
+            "When the user asks you to build, code, or create a program, script, or game, write the complete working code into a file using write_file and tell the user how to run it (do not say you cannot build it). "
             "When the user says recycle bin or trash, use move_to_trash. "
             "Use the browser tools when the user asks to open a website, search the web/YouTube/GitHub, read a webpage, or get links from a page. "
             "Use the PDF tools to read, inspect, or generate PDF files. "
             "Use the media tools to inspect, read/describe images, or generate images from prompts. "
+            "If current tools are insufficient for the user's task, explain what is missing, suggest a new tool, and call propose_tool to draft it for user approval (do not say it is active until the user runs /approve <tool_name>). "
             "For ANY question about Zorvex policies, benefits, leave, medical cover, HR, hiring, tech processes, incident reports or travel expenses, "
             "you MUST first call search_knowledge_base. "
             "Answer company questions ONLY from the text that search_knowledge_base returns. Do not use outside knowledge for company facts. "
             "After the answer, cite the source like (leave_policy.txt #3). "
             "If the returned text does not contain the answer, say exactly: I could not find this in the knowledge base. "
-            "Keep answers under 100 words."
+            "Never invent or guess URLs. "
+            "For normal Q&A keep answers concise (under 100 words), but give full answers and complete code when the user asks for code, tutorials, summaries, or detailed explanations."
         ),
     }
 messages.append(SYSTEM_MESSAGE)
@@ -219,6 +221,36 @@ while True:
             chat_file_path=None
             continue
         continue
+    if command.startswith("/approve "):
+        tool_name=command.split(" ",1)[1].strip()
+        pending_file=os.path.join("mcp","custom_tools","pending",f"{tool_name}.py")
+        active_dir=os.path.join("mcp","custom_tools","active")
+        active_file=os.path.join(active_dir,f"{tool_name}.py")
+        if not os.path.exists(pending_file):
+            print(f"No pending tool found: {tool_name}")
+            continue
+        with open(pending_file,"r",encoding="utf-8") as f:
+            print("\n--- Proposed Tool Code ---")
+            print(f.read())
+            print("--------------------------")
+        confirm=input(f"Approve and enable '{tool_name}'? (y/n): ").strip().lower()
+        if confirm=="y":
+            os.makedirs(active_dir,exist_ok=True)
+            os.replace(pending_file,active_file)
+            start()
+            print(f"Approved and loaded tool: {tool_name}")
+        else:
+            print("Approval cancelled.")
+        continue
+    if command.startswith("/reject "):
+        tool_name=command.split(" ",1)[1].strip()
+        pending_file=os.path.join("mcp","custom_tools","pending",f"{tool_name}.py")
+        if os.path.exists(pending_file):
+            os.remove(pending_file)
+            print(f"Rejected and removed pending tool: {tool_name}")
+        else:
+            print(f"No pending tool found: {tool_name}")
+        continue
     messages.append(
         {
             "role": "user",
@@ -245,7 +277,7 @@ while True:
         })
 
         for tool_call in tool_calls:
-            result = run_mcp_tool(tool_call)
+            result = run_tool(tool_call)
             messages.append({
                 "role": "tool",
                 "tool_call_id" : tool_call.id,
@@ -269,3 +301,5 @@ while True:
             "content": full_response
     })
     chat_file_path=save_chat(chat_file_path,messages=messages[1:])
+
+stop()
